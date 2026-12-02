@@ -87,7 +87,7 @@ nano /spider/local_cmd/crontab
 
 Replace the equivalent existing tasks with the following, where applicable. Do not duplicate tasks or remove other node-specific tasks, such as connections to other clusters.
 
-Select only one of the two BadIP blocks according to the installed build. Remove or comment out the other block. For a static public IP, the `set/external_ip` scheduled task is optional.
+For a static public IP, the `set/external_ip` scheduled task is optional.
 
 ```perl
 # Update dynamic public IP
