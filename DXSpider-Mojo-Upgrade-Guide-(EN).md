@@ -96,22 +96,13 @@ Select only one of the two BadIP blocks according to the installed build. Remove
 # Automatic compression debug and log files
 10 0 * * * spawn("$main::root/perl/compression.pl")
 
-# AutoUpdate badspotter badnode
-10 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badspotter')
-11 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badnode')
-12 * * * * run_cmd('load/badnode')
-12 * * * * run_cmd('load/badspotter')
-
-# AutoUpdate BadIP (only if build < 935)
-33 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badip.torexit')
-34 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badip.torrelay')
-35 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badip.global')
-36 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badip.curated')
-40 * * * * run_cmd('load/badip')
-
-# AutoUpdate BadIP (only if build > 935)
-33 * * * * run_cmd('download http://dxspider.dxcluster.net/download/badip*')
-40 * * * * run_cmd('load/badip')
+# AutoUpdate Bad Lists
+40 * * * * run_cmd('download http://dxspider.dxcluster.net/download/bad*')
+42 * * * * run_cmd('load/badnode')
+43 * * * * run_cmd('load/badspotter')
+44 * * * * run_cmd('load/baddx')
+45 * * * * run_cmd('load/badword')
+46 * * * * run_cmd('load/badip')
 
 # AutoUpdate USDB
 0 1 * * * run_cmd('download https://ftp.w1nr.net/usdbraw.gz')
