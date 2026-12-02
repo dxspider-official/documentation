@@ -87,7 +87,7 @@ nano /spider/local_cmd/crontab
 
 Sustituya las tareas equivalentes existentes por las siguientes, cuando proceda. No duplique tareas ni elimine otras tareas propias del nodo, como las conexiones a otros clústeres.
 
-Seleccione únicamente uno de los dos bloques BadIP según la build instalada. Elimine o comente el otro bloque. Si dispone de una IP pública estática, la tarea programada `set/external_ip` es opcional.
+Si dispone de una IP pública estática, la tarea programada `set/external_ip` es opcional.
 
 ```perl
 # Update dynamic public IP
