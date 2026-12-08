@@ -65,7 +65,7 @@ stat -c '%U:%G' /spider/perl/cluster.pl
 Cambie al usuario que ejecuta DXSpider (normalmente `sysop`; sustituya el nombre si es diferente):
 
 ```bash
-su - sysop
+sudo -iu sysop
 cd /spider
 pwd -P
 nano /spider/local/DXVars.pm
