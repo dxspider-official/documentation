@@ -49,6 +49,64 @@ perl -e 'die "Perl demasiado antiguo\n" if $] < 5.016001'
 perl -MMojolicious -e 'Mojolicious->VERSION(7.26)'
 ```
 
+#### Dependencias de DXSSH
+
+Prepare las dependencias de SSH como parte de la actualización, de acuerdo con los requisitos de DXSpider Manager 2.0-rc35 o posterior:
+
+| Dependencia | Versión mínima | Paquete en Debian / Ubuntu / Raspberry Pi OS |
+| --- | --- | --- |
+| libssh (biblioteca nativa, `libssh.so.4`) | 0.10.6 | `libssh-4` |
+| FFI::Platypus (módulo Perl) | 2.00 | `libffi-platypus-perl` |
+| Mojolicious (ya requerido anteriormente) | 7.26 | `libmojolicious-perl` |
+
+La instalación de estas dependencias no habilita SSH, no modifica los listeners ni afecta a Telnet. DXSSH utiliza su propio gateway; no instale OpenSSH Server ni libssh2 para este fin.
+
+Si las dependencias no están ya instaladas y funcionando con las versiones requeridas, ejecute como administrador:
+
+```bash
+apt-get install libssh-4
+apt-get install libffi-platypus-perl
+```
+
+Si el paquete nativo de FFI::Platypus no está disponible o su versión es inferior a 2.00, instálelo mediante CPAN:
+
+```bash
+apt-get install build-essential pkg-config libffi-dev cpanminus
+cpanm FFI::Platypus
+```
+
+Resuelva cualquier error del gestor de paquetes antes de continuar. Para el Perl del sistema, ejecute `cpanm` como root. Si DXSpider utiliza una instalación de Perl personalizada (por ejemplo, perlbrew), instale el módulo Perl en ese entorno con su usuario propietario habitual. FFI::Platypus::Buffer y FFI::Platypus::Memory están incluidos en la distribución de FFI::Platypus.
+
+En distribuciones basadas en RPM (Fedora, Rocky Linux, AlmaLinux), los paquetes SSH equivalentes son `libssh` y `perl-FFI-Platypus`. Si el paquete Perl nativo no está disponible o es demasiado antiguo, la alternativa mediante CPAN requiere `gcc`, `make`, `perl-devel`, `pkgconf-pkg-config`, `libffi-devel` y `perl-App-cpanminus`. Utilice el gestor de paquetes de la distribución para las demás dependencias de DXSpider.
+
+CPAN no instala ni sustituye la biblioteca nativa libssh. Si su distribución no puede proporcionar libssh 0.10.6 o posterior, utilice una distribución compatible o un paquete compatible de una fuente de confianza. No omita las comprobaciones de versión.
+
+Antes de continuar, verifique las dependencias con el mismo usuario, intérprete Perl y entorno utilizados para ejecutar DXSpider (sustituya `sysop` si es necesario). La siguiente comprobación valida también la biblioteca nativa instalada y puede ejecutarse aunque la build de DXSpider instalada aún no incluya el gateway SSH:
+
+```bash
+sudo -iu sysop -- perl - <<'PERL'
+use strict;
+use warnings;
+use FFI::Platypus 2.00;
+use FFI::Platypus::Buffer ();
+use FFI::Platypus::Memory ();
+require Mojolicious;
+Mojolicious->VERSION(7.26);
+my $ffi = FFI::Platypus->new(api => 2);
+$ffi->lib('libssh.so.4');
+my $v = $ffi->function('ssh_version', ['int'], 'string')->call(0) // '';
+my ($ma, $mi, $pa) = $v =~ /\A(\d+)\.(\d+)\.(\d+)/;
+die "DXSSH: requires libssh >= 0.10.6 (found $v)\n"
+    unless defined($pa) && ($ma > 0 || $mi > 10 || ($mi == 10 && $pa >= 6));
+die "DXSSH: libssh init failed\n"
+    unless $ffi->function('ssh_init', [], 'int')->call() == 0;
+no warnings 'once';
+print "libssh $v; Perl $^V; Mojolicious $Mojolicious::VERSION; FFI::Platypus $FFI::Platypus::VERSION\n";
+PERL
+```
+
+Una comprobación correcta muestra las versiones reales en uso.
+
 Si alguna instalación o comprobación falla, no continúe hasta resolverla.
 
 ### 2. Configurar la base de datos de usuarios
@@ -221,6 +279,19 @@ shut
 
 No confunda `shut` con un comando del shell de Linux. Compruebe que el nodo se ha detenido antes de continuar.
 
+#### Comprobar DXSSH antes del arranque
+
+Si la build actualizada incluye DXSSH, verifique el gateway como usuario de DXSpider antes de arrancar el nodo:
+
+```bash
+cd /spider
+perl perl/DXSSH/gateway.pl --check
+```
+
+Esta comprobación muestra las versiones reales y valida las dependencias del gateway sin arrancar un listener SSH ni generar claves. Si la build no incluye el gateway, es suficiente la comprobación de dependencias del apartado 1. No arranque el nodo hasta resolver cualquier error.
+
+Para configurar y utilizar SSH, consulte `README_DXSSH.es` y las guías de `docs/dxssh/` incluidas en las builds que soportan DXSSH.
+
 #### Comprobar el arranque manual
 
 Una vez actualizado, ejecute como usuario de DXSpider:
@@ -255,6 +326,8 @@ Acceda a la consola y compruebe la versión y build con `show/version`.
 ## Método 2. Actualización automática
 
 Como alternativa al método manual, realice los apartados 3, 4 y 5 anteriores y utilice el actualizador de EA3CV, que instala dependencias, prepara una copia de seguridad y actualiza a la rama `mojo`, intentando primero el repositorio de Dirk y después GitHub.
+
+Utilice DXSpider Manager 2.0-rc35 o posterior. Comprueba e instala las dependencias requeridas de DXSSH durante la instalación y la actualización, incluso si SSH no está habilitado. No continuará con la actualización si las bibliotecas instaladas no cumplen las versiones mínimas. Instalar estas dependencias no habilita SSH.
 
 Repositorio: https://github.com/EA3CV/dxspider_info
 
